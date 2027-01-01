@@ -47,7 +47,7 @@
     else copia(u).then(function (ok) { avisa(bs, ok ? 'Enlace copiado' : u, 'Compartir esta página'); });
   });
 
-  /* Dos avatares que se turnan */
+  /* Los avatares que se turnan; los que no son el primero se cargan después */
   var P = $$('.pj'), cual = 0, listo = false, girando = false, reloj;
   function carga(p) {
     return Promise.all([].map.call(p.querySelectorAll('img[data-src]'), function (i) {
@@ -55,13 +55,13 @@
     }));
   }
   function cambia() {
-    if (!listo || girando) return; var a = P[cual], b = P[cual = 1 - cual]; agenda();
+    if (!listo || girando) return; var a = P[cual], b = P[cual = (cual + 1) % P.length]; agenda();
     if (calma.matches) { a.classList.remove('activo'); b.classList.add('activo'); return; }
     girando = true; a.classList.add('sale'); destello(40);
     setTimeout(function () { a.classList.remove('activo', 'sale'); b.classList.add('activo', 'entra'); setTimeout(function () { b.classList.remove('entra'); girando = false; }, 430); }, 260);
   }
   function agenda() { clearInterval(reloj); if (A.cambiar_avatar_seg > 0 && !calma.matches) reloj = setInterval(function () { if (!document.hidden && scrollY < 500) cambia(); }, A.cambiar_avatar_seg * 1000); }
-  window.addEventListener('load', function () { carga(P[1]).then(function () { listo = true; $('#cambia').hidden = false; agenda(); }, function () { }); });
+  window.addEventListener('load', function () { Promise.all([].slice.call(P, 1).map(carga)).then(function () { listo = true; $('#cambia').hidden = false; agenda(); }, function () { }); });
   $('#cambia').addEventListener('click', cambia);
 
   /* ¿En vivo en Kick? Si Kick no responde, la página se queda igual */

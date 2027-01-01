@@ -40,6 +40,7 @@ main { max-width: 1240px; margin: auto; padding: 0 max(var(--margen), env(safe-a
 .pj { top: 0; height: 100%; left: 50%; transform: translateX(-50%); opacity: 0; visibility: hidden; }
 .pj-y { aspect-ratio: 520 / 706; }
 .pj-v { aspect-ratio: 496 / 682; }
+.pj-m { aspect-ratio: 490 / 675; }
 .pj.activo { opacity: 1; visibility: visible; }
 .pj img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pj.activo .brazo_izq { animation: brazoI 3.2s ease-in-out infinite; }
@@ -47,6 +48,7 @@ main { max-width: 1240px; margin: auto; padding: 0 max(var(--margen), env(safe-a
 .pj.activo .cabeza { animation: cabeza 6.4s ease-in-out infinite; }
 .pj-y .brazo_izq { transform-origin: 20.8% 33.4%; } .pj-y .brazo_der { transform-origin: 71.2% 36.3%; } .pj-y .cabeza { transform-origin: 47.7% 21.2%; }
 .pj-v .brazo_izq { transform-origin: 24.6% 30.8%; } .pj-v .brazo_der { transform-origin: 71% 33.4%; } .pj-v .cabeza { transform-origin: 50.8% 27.6%; }
+.pj-m .brazo_izq { transform-origin: 31.8% 37.2%; } .pj-m .brazo_der { transform-origin: 67.3% 37.5%; }
 .pj.sale { animation: gira .26s ease-in both; } .pj.entra { animation: gira .42s var(--sale) reverse both; }
 #cambia { inset: 0; width: 100%; height: 100%; background: none; border: 0; border-radius: 40px; z-index: 4; }
 h1 { font: 400 clamp(36px, 10.6vw, 46px)/1.1 Gloock, Georgia, serif; letter-spacing: -.01em; margin-top: 6px; position: relative; z-index: 2; }
