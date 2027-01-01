@@ -22,9 +22,13 @@ window.AJUSTES = {
   usuario_roblox: 'angel_xnkwn',
   kick_en_vivo: 'angel-xnkwn',   // canal que se revisa para el aviso "En vivo"; '' lo apaga
   cambiar_avatar_seg: 11,        // cada cuánto cambia el avatar; 0 = solo al tocarlo
-  // Canción del botón: suena con el reproductor oficial de YouTube. id vacío = sin botón.
-  // desde: segundo en que empieza. golpe: segundo del golpe fuerte (ahí se abren las alas). ppm: pulso.
-  cancion: { id: 'TS9vKpVqjsc', nombre: 'GLOW', desde: 24, golpe: 27.7, ppm: 138.6 },
+  // Canción: suena en la propia página con el audio oficial de Apple Music (30 segundos que se repiten sin corte).
+  // vuelta: segundos entre los que se repite, a compás. volumen: de 0 a 1. audio vacío = sin música.
+  cancion: {
+    nombre: 'GLOW', autor: 'MXZI', apple: 1893142212, desde: 0, vuelta: [2.88, 23.6603], volumen: 0.7,
+    audio: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c3/1a/8c/c31a8c24-f4d2-8fd7-c810-02e0994fbc85/mzaf_8082745145583636022.plus.aac.p.m4a',
+    ficha: 'https://music.apple.com/co/album/glow-ultra-slowed/1893142014?i=1893142212'
+  },
   // Notificaciones de directo (servicio propio en Cloudflare). Con esto vacío el botón no aparece.
-  avisos: { url: '', clave_publica: '' }
+  avisos: { url: 'https://avisos.angel-xnkwn.workers.dev' }
 };
