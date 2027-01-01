@@ -27,6 +27,8 @@ window.AJUSTES = {
   cancion: {
     nombre: 'GLOW', autor: 'MXZI', apple: 1893142212, desde: 0, vuelta: [2.88, 23.6603], volumen: 0.7,
     audio: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c3/1a/8c/c31a8c24-f4d2-8fd7-c810-02e0994fbc85/mzaf_8082745145583636022.plus.aac.p.m4a',
+    // La subida que suena antes del golpe: empieza en «desde», el golpe cae en «golpe» y en «une» sigue el audio de arriba
+    previa: { deezer: 3958420431, desde: 0, golpe: 13.86, une: 28, desfase: 16.1485 },
     ficha: 'https://music.apple.com/co/album/glow-ultra-slowed/1893142014?i=1893142212'
   },
   // Notificaciones de directo (servicio propio en Cloudflare). Con esto vacío el botón no aparece.

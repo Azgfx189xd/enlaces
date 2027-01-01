@@ -51,7 +51,7 @@ section:not(#heroe), footer { position: relative; z-index: 3; }
 .neu.oro { color: var(--oro-claro); } .neu.hecho { color: var(--oro-claro); }
 .muelle { display: flex; gap: clamp(10px, 3.2vw, 18px); } .muelle a { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: #d9d4ca; } .muelle svg { width: 23px; height: 23px; fill: currentColor; }
 @media (hover: hover) and (pointer: fine) { .muelle a:hover, .neu:hover { color: var(--oro-claro); } .muelle a:hover { transform: translateY(-3px); } }
-#avisos { margin-top: 16px; min-height: 48px; } #pista { margin-top: 10px; max-width: 34em; font-size: 15px; color: var(--gris); }
+#avisos { margin-top: 16px; min-height: 48px; } #pista { position: absolute; left: var(--lado); right: var(--lado); bottom: max(22px, env(safe-area-inset-bottom)); margin: 0 auto; max-width: 30em; padding: 16px 20px; border-radius: 22px; font-size: 16px; color: var(--perla); background: #1c1a20; box-shadow: 0 20px 50px #000, inset 0 0 0 1px rgba(231, 178, 82, .4); }
 #musica { position: fixed; z-index: 6; right: max(16px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); min-height: 46px; padding: 9px 18px 9px 15px; font-size: 15px; }
 .barras { display: flex; align-items: center; gap: 3px; height: 18px; } .barras i { width: 3px; height: 18px; border-radius: 2px; background: var(--oro); transform: scaleY(.22); transition: transform .12s linear; } .suena .barras i:nth-child(1) { transform: scaleY(calc(.25 + var(--pulso) * .55)); } .suena .barras i:nth-child(2) { transform: scaleY(calc(.35 + var(--pulso) * .65)); } .suena .barras i:nth-child(3) { transform: scaleY(calc(.2 + var(--pulso) * .45)); }
 #vivo { position: absolute; top: max(76px, 9svh); padding: 10px 20px; border-radius: 99px; text-decoration: none; font-weight: 600; } #vivo i { display: inline-block; width: 9px; height: 9px; margin-right: 10px; border-radius: 50%; background: var(--oro); animation: late 1.4s ease-in-out infinite; } @keyframes late { 50% { opacity: .35; } }
@@ -103,4 +103,6 @@ footer { padding: 20px var(--lado) max(34px, env(safe-area-inset-bottom)); text-
 @media (min-width: 760px) and (max-width: 1020px) { .bloque { grid-template-columns: auto 1fr; } .hazlo { grid-column: 1 / -1; flex-direction: row; } .bloque .giro { width: 160px; } }
 @media (min-width: 760px) and (min-aspect-ratio: 5/4) { #sitio { top: 12svh; height: 42svh; } }
 @media (max-height: 620px) { .telon h1 { bottom: 168px; font-size: min(15vw, 40svh); } .lema, .seguir { display: none; } #sitio { top: 8svh; height: 48svh; } }
+/* Con el botón de avisos visible hay una fila más abajo: el nombre y el ángel suben */
+body:has(#avisos:not([hidden])) .telon h1 { margin-bottom: 64px; } body:has(#avisos:not([hidden])) #sitio { transform: translateY(-46px); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } .sube > span > span { transform: none; } .fondo i { will-change: auto; } }
