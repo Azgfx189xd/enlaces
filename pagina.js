@@ -47,6 +47,81 @@
     else copia(u).then(function (ok) { avisa(bs, ok ? 'Enlace copiado' : u, 'Compartir esta página'); });
   });
 
+  /* El nombre, letra a letra (quien usa lector de pantalla oye el nombre entero) */
+  var h1 = $('#titulo');
+  if (!calma.matches) { var nom = h1.textContent; h1.setAttribute('aria-label', nom); h1.textContent = ''; nom.split('').forEach(function (l, i) { var s = document.createElement('span'); s.textContent = l; s.setAttribute('aria-hidden', 'true'); s.style.setProperty('--i', i); h1.appendChild(s); }); }
+
+  /* Canción: el reproductor de YouTube solo se carga al tocar el botón */
+  var C = A.cancion || {}, bm = $('#musica'), tocador = $('#tocador'), yt, son = { va: false, t: 0, en: 0, pulso: 0, antes: 0 };
+  function ahora() { return son.va ? son.t + (performance.now() - son.en) / 1000 : son.t; }
+  function marca() { if (yt && yt.getCurrentTime) { son.t = yt.getCurrentTime() || 0; son.en = performance.now(); } }
+  function estado(e) {
+    son.va = e.data === 1; marca(); bm.classList.toggle('suena', son.va); bm.lastElementChild.textContent = son.va ? 'Pausar ' + C.nombre : 'Poner ' + C.nombre;
+    if (e.data === 0) { yt.seekTo(C.desde || 0, true); yt.pauseVideo(); }
+    if (!son.va) quieto();
+  }
+  function abreMusica() {
+    tocador.hidden = false; bm.setAttribute('aria-expanded', 'true');
+    if (yt && yt.playVideo) { if (son.va) yt.pauseVideo(); else yt.playVideo(); return; }
+    if (yt) return; yt = {}; bm.lastElementChild.textContent = 'Cargando…';
+    window.onYouTubeIframeAPIReady = function () {
+      yt = new YT.Player('yt', { host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', videoId: C.id, playerVars: { autoplay: 1, playsinline: 1, rel: 0, start: Math.floor(C.desde || 0) },
+        events: { onReady: function (e) { e.target.playVideo(); if (!son.va) bm.lastElementChild.textContent = 'Poner ' + C.nombre; }, onStateChange: estado, onError: fallo } });
+    };
+    var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = fallo; document.head.appendChild(s);
+  }
+  function fallo() { tocador.hidden = true; yt = null; bm.lastElementChild.textContent = 'Abrir ' + C.nombre + ' en YouTube'; bm.onclick = function () { location.href = 'https://www.youtube.com/watch?v=' + C.id + '&t=' + Math.floor(C.desde || 0) + 's'; }; }
+  if (C.id) { bm.hidden = false; bm.lastElementChild.textContent = 'Poner ' + C.nombre; bm.onclick = abreMusica; setInterval(function () { if (son.va) marca(); }, 2000); }
+  var alas = $('.alas'), halo = $('.halo'), luz = $('.luz');
+  function quieto() { [alas, halo, luz].forEach(function (x) { x.style.scale = ''; }); luz.style.opacity = ''; son.pulso = 0; }
+  /* Las alas baten cada dos pulsos y el halo late con cada uno */
+  function baila() {
+    var t = ahora(), b = (t * (C.ppm || 120) / 60), uno = Math.exp(-4 * (b % 1)), dos = Math.exp(-2.2 * (b / 2 % 1)), fuerte = t >= C.golpe ? 1 : .45;
+    son.pulso = uno * fuerte; alas.style.scale = 1 + .075 * dos * fuerte + ' ' + (1 + .035 * dos * fuerte); halo.style.scale = 1 + .05 * uno * fuerte; luz.style.scale = 1 + .22 * dos * fuerte;
+    if (son.antes < C.golpe && t >= C.golpe && t - son.antes < 1) { destello(80); alas.animate([{ transform: 'translate(-50%, -69%) scale(.72, .86)' }, { transform: 'translate(-50%, -69%) scale(1.22)', offset: .3 }, { transform: 'translate(-50%, -69%)' }], { duration: 1100, easing: 'cubic-bezier(.23, 1, .32, 1)' }); }
+    son.antes = t;
+  }
+
+  /* Notificación cuando hay directo */
+  var V = A.avisos || {}, ba = $('#avisos'), pista = $('#pista'), ua = navigator.userAgent, suscrito = null;
+  var iphone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), instalada = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+  function di(t) { pista.innerHTML = t; pista.hidden = false; }
+  function pintaAviso(s) { suscrito = s; ba.classList.toggle('listo', !!s); ba.lastElementChild.textContent = s ? 'Avisos activados' : 'Avísame del directo'; }
+  function manda(ruta, s) { return fetch(V.url + ruta, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: s.endpoint }) }).then(function (r) { if (!r.ok) throw new Error(r.status); }); }
+  function llave(t) { var b = atob(t.replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  if (/^https:/.test(V.url || '') && V.clave_publica) {
+    ba.hidden = false; var puede = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    if (puede) navigator.serviceWorker.register('sw.js').then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) { pintaAviso(s && Notification.permission === 'granted' ? s : null); }).catch(function () { });
+    ba.addEventListener('click', function () {
+      if (!puede) {
+        di(iphone && !instalada ? (/musical_ly|bytedance|tiktok|instagram|FBAN|FBAV/i.test(ua) ? 'Primero abre esta página en <b>Safari</b>. ' : '') + 'En iPhone toca <b>Compartir</b>, luego <b>Agregar a inicio</b>, y abre la página desde ese icono para activar los avisos.' : 'Este navegador no deja activar avisos. Abre la página en <b>Chrome</b> y vuelve a tocar el botón.'); return;
+      }
+      if (ba.disabled) return;
+      if (suscrito) { ba.disabled = true; var v = suscrito; manda('/baja', v).catch(function () { }).then(function () { return v.unsubscribe(); }).then(function () { pintaAviso(null); di('Listo, ya no te llegarán avisos.'); }, function () { }).then(function () { ba.disabled = false; }); return; }
+      Notification.requestPermission().then(function (p) {
+        if (p !== 'granted') { di('Los avisos están bloqueados para esta página. Permítelos en los ajustes del navegador y vuelve a tocar el botón.'); return; }
+        ba.disabled = true; ba.lastElementChild.textContent = 'Activando…'; var nuevo;
+        return navigator.serviceWorker.ready.then(function (r) { return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: llave(V.clave_publica) }); })
+          .then(function (s) { nuevo = s; return manda('/alta', s); }).then(function () { pintaAviso(nuevo); destello(50); di('Te llegará una notificación cuando empiece el directo.'); })
+          .catch(function () { if (nuevo) nuevo.unsubscribe(); pintaAviso(null); di('No se pudo activar. Revisa tu conexión y vuelve a tocar el botón.'); }).then(function () { ba.disabled = false; });
+      });
+    });
+  }
+
+  /* Alas grandes detrás del usuario: se abren según se baja */
+  var portal = $('#portal'), aI = portal.children[0], aD = portal.children[1], portalVisto = false, pidePortal = 0;
+  function abrePortal() {
+    pidePortal = 0; var r = portal.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight * 1.02 - r.top) / (innerHeight * .62))); p = calma.matches ? 1 : 1 - Math.pow(1 - p, 2.2);
+    var g = (1 - p) * 62, s = .62 + .38 * p; aI.style.transform = 'rotate(' + -g + 'deg) scale(' + s + ')'; aD.style.transform = 'rotate(' + g + 'deg) scale(' + s + ')';
+  }
+  function alBajar() { if (portalVisto && !pidePortal) pidePortal = requestAnimationFrame(abrePortal); }
+  if (window.IntersectionObserver) new IntersectionObserver(function (l) { portalVisto = l[0].isIntersecting; alBajar(); }, { rootMargin: '40% 0px' }).observe($('.usuario')); else portalVisto = true;
+  if (window.IntersectionObserver && !calma.matches) {
+    var filas = new IntersectionObserver(function (l) { l.forEach(function (e, i) { if (!e.isIntersecting) return; filas.unobserve(e.target); setTimeout(function () { e.target.classList.remove('espera'); }, i * 80); }); }, { rootMargin: '0px 0px -12% 0px' });
+    $$('.turnos li').forEach(function (li) { if (li.getBoundingClientRect().top > innerHeight) { li.classList.add('espera'); filas.observe(li); } });
+  }
+  window.addEventListener('scroll', alBajar, { passive: true }); window.addEventListener('resize', alBajar); abrePortal();
+
   /* Los avatares que se turnan; los que no son el primero se cargan después */
   var P = $$('.pj'), cual = 0, listo = false, girando = false, reloj;
   function carga(p) {
@@ -105,9 +180,9 @@
     for (var i = 0; i < n && chispas.length < 90; i++) { var a = az(0, 6.28), v = az(60, 260); chispas.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 50, t: 0, d: az(.5, 1), w: az(4, 10), pl: i % 7 === 0, r: a }); }
   }
   function cuadro(t) {
-    if (!corre) return; corre = requestAnimationFrame(cuadro); var dt = Math.min(.05, (t - antes) / 1000 || 0); antes = t; cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, W, H);
+    if (!corre) return; corre = requestAnimationFrame(cuadro); if (son.va) baila(); var dt = Math.min(.05, (t - antes) / 1000 || 0); antes = t; cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, W, H);
     for (var i = 0; i < N.length; i++) {
-      var p = N[i]; p.f += dt; p.y += p.vy * dt; var x = p.x + Math.sin(p.f * .9) * (p.pl ? 26 : 8) + raton.x * p.z * 10, orilla = Math.min(1, p.y / 60, (H - p.y) / 160); if (p.pl ? p.y > H : p.y < 0) { nueva(p, true); continue; } if (orilla <= 0) continue;
+      var p = N[i]; p.f += dt; p.y += p.vy * dt * (1 + son.pulso * 2.4); var x = p.x + Math.sin(p.f * .9) * (p.pl ? 26 : 8) + raton.x * p.z * 10, orilla = Math.min(1, p.y / 60, (H - p.y) / 160); if (p.pl ? p.y > H : p.y < 0) { nueva(p, true); continue; } if (orilla <= 0) continue;
       cx.globalAlpha = p.o * orilla * (p.pl ? 1 : .65 + .35 * Math.sin(p.f * 2.4));
       if (p.pl) { cx.save(); cx.translate(x, p.y); cx.rotate(p.r + Math.sin(p.f * .9 + 1) * .7); cx.scale(1, .72 + .28 * Math.cos(p.f * .7)); cx.drawImage(pluma, -p.w / 2, -p.w * .19, p.w, p.w * .375); cx.restore(); } else cx.drawImage(grano, x - p.w / 2, p.y - p.w / 2, p.w, p.w);
     }

@@ -30,6 +30,7 @@
   <div class="escena">
     <header class="heroe">
       <div class="angel" id="angel">
+        <span class="rayos"></span>
         <span class="luz"></span>
         <picture class="alas"><source media="(prefers-reduced-motion: reduce)" srcset="assets/alas_quieto.webp"><img src="assets/alas.webp" width="600" height="600" alt="" fetchpriority="high"></picture>
         <span class="pj pj-y activo"><img class="brazo_izq" src="assets/y_brazo_izq.webp" width="520" height="706" alt=""><img class="brazo_der" src="assets/y_brazo_der.webp" width="520" height="706" alt=""><img class="cuerpo" src="assets/y_cuerpo.webp" width="520" height="706" alt=""><img class="cabeza" src="assets/y_cabeza.webp" width="520" height="706" alt=""></span>
@@ -38,8 +39,17 @@
         <picture class="halo"><source media="(prefers-reduced-motion: reduce)" srcset="assets/halo_quieto.webp"><img src="assets/halo.webp" width="320" height="320" alt=""></picture>
         <button type="button" id="cambia" hidden><span class="oculto">Ver otro avatar de angel_xnkwn</span></button>
       </div>
-      <h1>angel_xnkwn</h1>
+      <h1 id="titulo" translate="no">angel_xnkwn</h1>
       <p class="lema" id="lema">Violence District en directo</p>
+      <div class="acciones">
+        <button type="button" id="musica" aria-expanded="false" aria-controls="tocador" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="toca" d="M8 5.200v13.600a1 1 0 0 0 1.530.850l10.600-6.800a1 1 0 0 0 0-1.700L9.530 4.350A1 1 0 0 0 8 5.200z"/><path class="para" d="M6.500 4.500h3.600v15H6.500zM13.900 4.500h3.600v15h-3.600z"/></svg><span>Poner GLOW</span></button>
+        <button type="button" id="avisos" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.200a1.500 1.500 0 0 0-1.500 1.500v.560A6.300 6.300 0 0 0 5.700 10.400v4.300l-1.540 2.500a1 1 0 0 0 .850 1.530h13.980a1 1 0 0 0 .850-1.530l-1.540-2.500v-4.300a6.300 6.300 0 0 0-4.800-6.140V3.700A1.500 1.500 0 0 0 12 2.200zM9.300 20.100a2.800 2.800 0 0 0 5.400 0z"/></svg><span aria-live="polite">Avísame del directo</span></button>
+      </div>
+      <p class="pista" id="pista" role="status" hidden></p>
+      <div class="tocador" id="tocador" hidden>
+        <div class="marco"><div id="yt"></div></div>
+        <p><b>GLOW</b> (Ultra Slowed), de <a href="https://www.youtube.com/watch?v=TS9vKpVqjsc">MXZI</a></p>
+      </div>
     </header>
 
     <nav class="enlaces" aria-label="Redes y grupos">
@@ -63,6 +73,7 @@
     <h2 id="t-jugar">Cómo jugar conmigo</h2>
 
     <div class="usuario">
+      <div class="portal" id="portal" aria-hidden="true"><i class="ala ala-i"></i><i class="ala ala-d"></i></div>
       <p>Búscame en Roblox con este nombre:</p>
       <p class="nombre" id="nombre" translate="no">angel_xnkwn</p>
       <button type="button" class="copiar" id="copiar" hidden><span aria-live="polite">Copiar usuario</span></button>

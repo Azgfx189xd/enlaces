@@ -56,6 +56,38 @@ h1 { font: 400 clamp(36px, 10.6vw, 46px)/1.1 Gloock, Georgia, serif; letter-spac
 .lema a { color: var(--oro); font-weight: 650; text-decoration: none; display: inline-block; padding: 12px 16px; margin: -12px 0; }
 .lema a::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ff4a3d; margin-right: 8px; animation: late 1.4s ease-in-out infinite; }
 
+/* rayos de luz que giran despacio detrás de las alas */
+.rayos { left: 50%; top: 22%; width: calc(var(--h) * 3.1); aspect-ratio: 1; margin: calc(var(--h) * -1.55) 0 0 calc(var(--h) * -1.55); border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 8deg, rgba(255, 216, 120, .12) 0deg, rgba(255, 216, 120, 0) 7deg 17deg, rgba(255, 236, 190, .07) 21deg, rgba(255, 216, 120, 0) 27deg 45deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 12%, #000 30%, transparent 92%); mask: radial-gradient(closest-side, transparent 12%, #000 30%, transparent 92%);
+  animation: giraRayos 90s linear infinite, nace 1.6s .2s var(--sale) backwards; }
+/* el nombre: cada letra sube, y un brillo de oro lo recorre */
+h1 span { display: inline-block; animation: letra .75s calc(.25s + var(--i) * 38ms) var(--sale) backwards, brilloLetra 9s calc(2.4s + var(--i) * 70ms) ease-in-out infinite; }
+
+/* ── Música y avisos ── */
+.acciones { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; position: relative; z-index: 3; pointer-events: auto; }
+.acciones button { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px 0 11px; border: 1px solid rgba(255, 215, 94, .42); border-radius: 23px; background: #17130c; color: var(--perla); font-size: 15px; font-weight: 620; touch-action: manipulation; transition: transform .16s var(--sale), background-color .2s ease, border-color .2s ease; }
+.acciones button:active { transform: scale(.97); }
+.acciones svg { width: 19px; height: 19px; fill: var(--oro); flex: none; }
+.acciones .para, .suena .toca { display: none; } .suena .para { display: block !important; }
+#musica.suena, #avisos.listo { border-color: var(--oro); background: #2a200e; }
+.pista { max-width: 30em; margin: 12px auto 0; color: var(--humo); font-size: 15px; text-wrap: pretty; position: relative; z-index: 3; }
+.pista b { color: var(--perla); font-weight: 620; }
+.tocador { position: relative; z-index: 3; margin: 16px auto 6px; width: min(100%, 356px); pointer-events: auto; animation: aparece .32s var(--sale) backwards; }
+.marco { aspect-ratio: 16 / 9; min-height: 200px; border-radius: 16px 16px 40px 40px; overflow: hidden; border: 2px solid var(--oro-hondo); background: #000; }
+.marco iframe { display: block; width: 100%; height: 100%; border: 0; }
+.tocador p { margin-top: 8px; font-size: 14px; color: var(--humo); } .tocador b { color: var(--perla); } .tocador a { color: var(--oro); text-underline-offset: 3px; }
+
+/* ── Alas grandes que se abren al bajar, detrás del usuario ── */
+.usuario { position: relative; }
+.portal { position: absolute; left: 50%; top: 118px; width: 0; height: 0; z-index: -1; }
+.ala { --l: clamp(430px, 128vw, 620px); position: absolute; width: calc(var(--l) / 2); height: calc(var(--l) * .42); top: calc(var(--l) * -.341); background: url(assets/alas_quieto.webp) 0 55% / var(--l) auto no-repeat; opacity: .42; will-change: transform; }
+.ala-i { right: 0; transform-origin: 100% 81%; } .ala-d { left: 0; transform-origin: 0 81%; background-position-x: 100%; }
+
+/* al bajar: los números caen y se asientan, las líneas salen de un lado (solo si hay JavaScript) */
+.espera img { opacity: 0; transform: translateY(-46px) rotate(-22deg) scale(.8); } .espera p { opacity: 0; transform: translateX(28px); }
+.turnos li img { transition: transform .8s var(--sale), opacity .3s ease; } .turnos li p { transition: transform .6s .06s var(--sale), opacity .35s .06s ease; }
+
 /* ── Los enlaces: plumas a los dos lados del hilo de oro ── */
 .enlaces { position: relative; z-index: 2; margin-top: 10px; }
 .enlaces ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px var(--surco); }
@@ -106,7 +138,7 @@ h1 { font: 400 clamp(36px, 10.6vw, 46px)/1.1 Gloock, Georgia, serif; letter-spac
 .jugar { padding-top: 74px; position: relative; z-index: 2; }
 h2 { font: 400 clamp(30px, 8.4vw, 46px)/1.12 Gloock, Georgia, serif; text-align: center; text-wrap: balance; }
 .usuario { text-align: center; margin-top: 22px; }
-.usuario > p:first-child { color: var(--humo); }
+.portal + p { color: var(--humo); }
 .nombre { font: 400 clamp(46px, 14.4vw, 76px)/1.15 Gloock, Georgia, serif; color: var(--oro); letter-spacing: -.02em; user-select: all; -webkit-user-select: all; }
 .copiar { display: block; width: 100%; max-width: 420px; min-height: 60px; margin: 12px auto 0; border: 0; border-radius: 14px 14px 30px 30px; background: linear-gradient(#ffe48f, #f2bd41); color: #171006; font-size: 18px; font-weight: 700; transition: transform .28s var(--sale); }
 .copiar:active { transform: scale(.97); transition-duration: .09s; }
@@ -143,12 +175,15 @@ footer p { max-width: 46ch; margin: 18px auto 0; }
   .ayuda { margin: 0 auto; }
   .jugar { padding-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 88px; align-items: center; }
   h2 { grid-column: 1 / -1; font-size: 54px; margin-bottom: 20px; }
+  .portal { left: 230px; top: 128px; } .ala { --l: 620px; }
+  .acciones { margin-top: 14px; }
   .usuario { margin: 0; text-align: left; } .nombre { font-size: clamp(60px, 7vw, 84px); } .copiar { margin-left: 0; }
   .turnos { margin: 0; } .turnos img { width: 96px; height: 96px; } .turnos li b { font-size: 30px; }
 }
 @media (hover: hover) and (pointer: fine) {
   .enlaces a:hover { transform: translate(var(--mx, 0), var(--my, 0)) rotate(0deg) scale(1.03); }
   .enlaces a:hover::after { animation: none; opacity: 1; }
+  .acciones button:hover { background: #221a0d; border-color: var(--oro); }
   .copiar:hover { transform: scale(1.02); } #compartir:hover { border-color: var(--oro); }
 }
 @media (max-width: 340px) { .enlaces a, .enlaces li:nth-child(even) a { padding-inline: 10px 6px; gap: 8px; } .enlaces svg { width: 21px; height: 21px; } .enlaces b { font-size: 15px; } .enlaces small { font-size: 12.5px; } }
@@ -160,6 +195,11 @@ footer p { max-width: 46ch; margin: 18px auto 0; }
 @keyframes escurre { from { transform: scaleY(0); } }
 @keyframes gota { 0% { transform: none; opacity: 0; } 2% { opacity: 1; } 28% { transform: translateY(100%); opacity: 1; } 29%, 100% { transform: translateY(100%); opacity: 0; } }
 @keyframes enciende { 0%, 9%, 100% { opacity: 0; } 2% { opacity: 1; } }
+@keyframes giraRayos { to { transform: rotate(360deg); } }
+@keyframes nace { from { opacity: 0; } }
+@keyframes aparece { from { opacity: 0; transform: translateY(-10px) scale(.97); } }
+@keyframes letra { from { opacity: 0; transform: translateY(.5em) rotate(7deg); } }
+@keyframes brilloLetra { 0%, 12%, 100% { color: var(--perla); } 5% { color: var(--oro); } }
 @keyframes late { 50% { opacity: .35; } }
 @keyframes brazoI { 0%, 100% { transform: rotate(1deg); } 50% { transform: rotate(6deg); } }
 @keyframes brazoD { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(-5deg); } }
@@ -168,5 +208,6 @@ footer p { max-width: 46ch; margin: 18px auto 0; }
 body.dormida *, body.dormida *::before, body.dormida *::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .hilo i, #polvo { display: none; }
+  .hilo i, #polvo, .rayos { display: none; }
+  h1 span { opacity: 1; }
 }
